@@ -45,8 +45,7 @@ router.post(
   (req, res, next) => {
     if (!res.err) {
       try {
-        const { body } = req;
-        fighterService.addFighter(body);
+        fighterService.addFighter(req.body);
       } catch (err) {
         res.err = err;
       }
@@ -63,9 +62,7 @@ router.patch(
   (req, res, next) => {
     if (!res.err) {
       try {
-        const { body, params } = req;
-        const { id } = params;
-        fighterService.updateFighter(id, body);
+        fighterService.updateFighter(req.params.id, req.body);
       } catch (err) {
         res.err = err;
       }
@@ -78,8 +75,7 @@ router.patch(
 
 router.delete("/:id", (req, res, next) => {
     try {
-      const { id } = req.params;
-      fighterService.deleteFighter(id);
+      fighterService.deleteFighter(req.params.id);
     } catch (err) {
       res.err = err;
     }

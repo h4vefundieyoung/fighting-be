@@ -11,7 +11,8 @@ const { health, ...healthlessProps } = fighterProps;
 const createFighterValid = (req, res, next) => {
   const { body } = req;
   const shape = body?.health ? fighterProps : healthlessProps;
-  let err = "";
+  let err;
+
   if (!validateDataShape(body, shape)) {
     err = new RequestError(errorMessages.dataShapeError);
   }
@@ -48,11 +49,11 @@ const updateFighterValid = (req, res, next) => {
     err = new RequestError(errorMessages.powerError);
   }
 
-  if (!err && defense && !validateDefense(defense)) {
+  if (!err && defense && !validateDefense(body)) {
     err = new RequestError(errorMessages.defenseError);
   }
 
-  if (!err && health && !validateHealth(body, true)) {
+  if (!err && health && !validateHealth(body)) {
     err = new RequestError(errorMessages.healthError);
   }
 
@@ -63,16 +64,25 @@ const updateFighterValid = (req, res, next) => {
   next();
 };
 
-const validateHealth = ({ health }, update) => {
-  return !isNaN(health) && health >= 80 && health <= 120;
+const validateHealth = ({ health }) => {
+  const minHealth = 80;
+  const maxHealth = 120;
+
+  return !isNaN(health) && health >= minHealth && health <= maxHealth;
 };
 
 const validateDefense = ({ defense }) => {
-  return !isNaN(defense) && defense >= 1 && defense <= 10;
+  const minDefense = 1;
+  const maxDefense = 10;
+
+  return !isNaN(defense) && defense >= minDefense && defense <= maxDefense;
 };
 
 const validatePower = ({ power }) => {
-  return !isNaN(power) && power >= 1 && power <= 100;
+  const minPower = 1;
+  const maxPower = 100;
+
+  return !isNaN(power) && power >= minPower && power <= maxPower;
 };
 
 export { createFighterValid, updateFighterValid };

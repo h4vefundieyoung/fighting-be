@@ -13,8 +13,7 @@ router.get(
   "/",
   (_, res, next) => {
     try {
-      const users = userService.getAllUsers();
-      res.data = users;
+      res.data = userService.getAllUsers();
     } catch (err) {
       res.err = err;
     }
@@ -28,9 +27,7 @@ router.get(
   "/:id",
   (req, res, next) => {
     try {
-      const { id } = req.params;
-      const user = userService.search({ id });
-      res.data = user;
+      res.data = userService.search({ id: req.params.id });
     } catch (err) {
       res.err = err;
     }
@@ -46,8 +43,7 @@ router.post(
   (req, res, next) => {
     if (!res.err) {
       try {
-        const { body } = req;
-        userService.addUser(body);
+        userService.addUser(req.body);
       } catch (err) {
         res.err = err;
       }
@@ -64,9 +60,7 @@ router.patch(
   (req, res, next) => {
     if (!res.err) {
       try {
-        const { body, params } = req;
-        const { id } = params;
-        userService.updateUser(id, body);
+        userService.updateUser(req.params.id, req.body);
       } catch (err) {
         res.err = err;
       }
@@ -81,8 +75,7 @@ router.delete(
   "/:id",
   (req, res, next) => {
     try {
-      const { id } = req.params;
-      userService.deleteUser(id);
+      userService.deleteUser(req.params.id);
     } catch (err) {
       res.err = err;
     }
