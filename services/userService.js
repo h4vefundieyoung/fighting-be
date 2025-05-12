@@ -1,5 +1,5 @@
 import { userRepository } from "../repositories/userRepository.js";
-import { NotFoundError, RequestError } from "../errors/index.js";
+import { NotFoundError, RequestError, errorMessages } from "../errors/index.js";
 
 class UserService {
   getAllUsers() {
@@ -16,11 +16,13 @@ class UserService {
   }
 
   addUser(userData) {
+    this.normalizeData(userData);
     this.checkDuplicates(userData);
     return userRepository.create(userData);
   }
 
   updateUser(id, userData) {
+    this.normalizeData(userData);
     this.search({ id });
     this.checkDuplicates(userData);
     return userRepository.update(id, userData);
@@ -37,18 +39,22 @@ class UserService {
     if (email) {
       try {
         this.search({ email });
-        errMessage = "User with this email exists";
+        errMessage = errorMessages.entityExists("email");
       } catch (e) {}
     }
 
     if (phone) {
       try {
         this.search({ phone });
-        errMessage = "User with this phone number exists";
+        errMessage = errorMessages.entityExists("phone");
       } catch (e) {}
     }
 
-    if(errMessage) throw new RequestError(errMessage);
+    if (errMessage) throw new RequestError(errMessage);
+  }
+
+  normalizeData(userData) {
+    if (userData?.email) userData.email = userData.email.toLowerCase();
   }
 }
 

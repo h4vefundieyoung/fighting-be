@@ -1,21 +1,15 @@
 import { USER } from "../models/user.js";
-import { RequestError } from "../errors/index.js";
+import { RequestError, errorMessages } from "../errors/index.js";
+import { validateDataShape, validateEntityKeys } from "../helpers/validation/index.js";
 
 const { id, ...userProps } = USER;
-
-const errorMessages = {
-  dataShapeError: "Wrong data shape",
-  emailError: "Gmail required",
-  passError: "Min pass length is 4",
-  phoneError: "Wrong phone format",
-};
 
 const createUserValid = (req, res, next) => {
   const { body } = req;
   const { password, email, phone } = body;
   let err = "";
 
-  if (!validateDataShape(body)) {
+  if (!validateDataShape(body, userProps)) {
     err = new RequestError(errorMessages.dataShapeError);
   }
 
@@ -43,7 +37,7 @@ const updateUserValid = (req, res, next) => {
   const { phone, email, password } = body;
   let err = "";
 
-  if (!validateEntityKeys(body)) {
+  if (!validateEntityKeys(body, userProps)) {
     err = new RequestError(errorMessages.dataShapeError);
   }
 
@@ -56,6 +50,7 @@ const updateUserValid = (req, res, next) => {
   }
 
   if (!err && phone && !validatePhone(phone)) {
+    err = new RequestError(errorMessages.phoneError);
   }
 
   if (err) {
@@ -77,22 +72,6 @@ const validateEmail = (email) => {
 
 const validatePassword = (pass) => {
   return typeof pass === "string" && pass.length >= 4;
-};
-
-const validateEntityKeys = (requestBody) => {
-  const keys = Object.keys(requestBody);
-  return keys.length && keys.every((key) => key in userProps);
-};
-
-const validateDataShape = (requestBody) => {
-  const entityKeys = Object.keys(userProps);
-  const requestBodyKeys = Object.keys(requestBody);
-  const bodyHasData = entityKeys.every(
-    (key) => key in requestBody && requestBody[key]
-  );
-  const isValid = bodyHasData && requestBodyKeys.length === entityKeys.length;
-
-  return isValid;
 };
 
 export { createUserValid, updateUserValid };

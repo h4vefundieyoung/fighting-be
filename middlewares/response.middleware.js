@@ -1,6 +1,6 @@
 import { NotFoundError, RequestError } from "../errors/index.js";
 
-const responseMiddleware = (req, res, next) => {
+const responseMiddleware = (_, res, next) => {
   if (res.err) {
     const status =
       res.err instanceof NotFoundError
